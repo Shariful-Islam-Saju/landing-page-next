@@ -2,7 +2,6 @@
 
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, useGLTF, Environment } from "@react-three/drei";
-import * as THREE from "three";
 
 function Model({ path }: { path: string }) {
   const { scene } = useGLTF(path);
