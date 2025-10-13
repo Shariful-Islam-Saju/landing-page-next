@@ -18,13 +18,9 @@
     --foreground: #ededed;
   }
 }
+
 body {
-  background: linear-gradient(
-    to bottom,
-    #0d0d14,  /* very dark top */
-    #1a1a2e,  /* dark navy-ish middle */
-    #2e2e4f,  /* deep indigo */
-    #4a4a7a   /* subtle lighter bottom */
-  );
-  color: var(--foreground);
+background-color: #1e5a4a;
 }
+
+

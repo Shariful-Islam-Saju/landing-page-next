@@ -2,57 +2,79 @@
 
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, useGLTF, Environment } from "@react-three/drei";
+import * as THREE from "three";
 
 function Model({ path }: { path: string }) {
   const { scene } = useGLTF(path);
-  return <primitive object={scene} scale={3} position={[0, -1, 0]} />;
+
+  // Optimize materials for realistic lighting
+  scene.traverse((child: any) => {
+    if (child.isMesh) {
+      child.castShadow = true;
+      child.receiveShadow = true;
+      if (child.material) {
+        child.material.roughness = 0.25;
+        child.material.metalness = 0.9;
+      }
+    }
+  });
+
+  // Move model a bit upward
+  return <primitive object={scene} scale={5} position={[0, 0.4, 0]} />;
 }
 
 export default function ThreeModel() {
   return (
     <div className="w-screen h-screen">
-      {" "}
-      {/* Full viewport */}
       <Canvas
         shadows
-        camera={{ position: [5, 5, 5], fov: 50 }}
-        style={{ width: "100%", height: "100%" }} // ensure canvas fills container
+        camera={{ position: [3, 3, 6], fov: 40 }}
+        style={{ width: "100%", height: "100%" }}
       >
-        {/* Ambient light for basic illumination */}
-        <ambientLight intensity={0.3} />
-
-        {/* Screen-focused key light (front) */}
+        {/* 💡 Main bright light (front-top) */}
         <directionalLight
-          position={[0, 2, 5]} // in front of the model
-          intensity={1.5}
+          position={[0, 5, 6]} // slightly higher & in front
+          intensity={4.5} // full brightness
+          color="#ffffff"
           castShadow
-          shadow-mapSize-width={2048}
-          shadow-mapSize-height={2048}
+          shadow-mapSize-width={4096}
+          shadow-mapSize-height={4096}
         />
 
-        {/* Fill light (soft shadows) */}
-        <directionalLight position={[-5, 2, -5]} intensity={0.6} />
+        {/* ✨ Strong ambient light for soft brightness everywhere */}
+        <ambientLight intensity={1.5} color="#ffffff" />
 
-        {/* Rim/backlight for depth */}
+        {/* Soft fill lights for realistic shading */}
         <directionalLight
-          position={[0, 3, -5]}
-          intensity={0.8}
+          position={[5, 5, 5]}
+          intensity={1.8}
+          color="#ffffff"
+        />
+        <directionalLight
+          position={[-5, 3, 5]}
+          intensity={1.5}
+          color="#ffffff"
+        />
+        <directionalLight
+          position={[0, 10, 0]}
+          intensity={1.5}
           color="#ffffff"
         />
 
-        {/* Studio-like environment for subtle reflections */}
-        <Environment preset="studio" background={false} />
+        {/* Realistic environment reflections */}
+        <Environment preset="sunset" background={false} />
 
-        {/* GLB Model */}
+        {/* The model */}
         <Model path="/kaba.glb" />
 
-        {/* Touch & mouse controls */}
+        {/* Camera controls */}
         <OrbitControls
           enablePan={false}
           enableZoom={true}
           rotateSpeed={0.7}
           minDistance={2}
           maxDistance={15}
+          target={[0, 0, 0]}
         />
       </Canvas>
     </div>
