@@ -2,37 +2,59 @@
 
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, useGLTF, Environment } from "@react-three/drei";
-import * as THREE from "three";
 
-function Model({ path }) {
-  const { scene } = useGLTF(path); // Load the GLB file
-  return <primitive object={scene} scale={1.5} />;
+function Model({ path }: { path: string }) {
+  const { scene } = useGLTF(path);
+  return <primitive object={scene} scale={3} position={[0, -1, 0]} />;
 }
 
 export default function ThreeModel() {
   return (
-    <div className="w-full h-[500px]">
+    <div className="w-screen h-screen">
+      {" "}
+      {/* Full viewport */}
       <Canvas
-        camera={{ position: [3, 3, 3] }}
-        gl={{ outputColorSpace: THREE.SRGBColorSpace, toneMapping: THREE.ACESFilmicToneMapping }}
+        shadows
+        camera={{ position: [5, 5, 5], fov: 50 }}
+        style={{ width: "100%", height: "100%" }} // ensure canvas fills container
       >
-        {/* Lights */}
-        <ambientLight intensity={0.6} />
-        <directionalLight position={[5, 5, 5]} intensity={1} />
-        <Environment preset="studio" />
+        {/* Ambient light for basic illumination */}
+        <ambientLight intensity={0.3} />
 
-        {/* Your GLB Model */}
+        {/* Screen-focused key light (front) */}
+        <directionalLight
+          position={[0, 2, 5]} // in front of the model
+          intensity={1.5}
+          castShadow
+          shadow-mapSize-width={2048}
+          shadow-mapSize-height={2048}
+        />
+
+        {/* Fill light (soft shadows) */}
+        <directionalLight position={[-5, 2, -5]} intensity={0.6} />
+
+        {/* Rim/backlight for depth */}
+        <directionalLight
+          position={[0, 3, -5]}
+          intensity={0.8}
+          color="#ffffff"
+        />
+
+        {/* Studio-like environment for subtle reflections */}
+        <Environment preset="studio" background={false} />
+
+        {/* GLB Model */}
         <Model path="/kaba.glb" />
 
-        {/* Touch & Mouse Controls */}
+        {/* Touch & mouse controls */}
         <OrbitControls
-          enablePan={false} // disable drag move
-          enableZoom={true} // allow pinch / scroll zoom
-          rotateSpeed={0.5} // speed of rotation
+          enablePan={false}
+          enableZoom={true}
+          rotateSpeed={0.7}
+          minDistance={2}
+          maxDistance={15}
         />
       </Canvas>
     </div>
   );
 }
-
-useGLTF.preload("/kaba.glb");
